@@ -12,44 +12,28 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: 'Personal Digital HQ',
+    title: 'Brand & Marketing at Vizi',
     summary:
-      'This site: a fast, themeable single-page home base built with React, TypeScript, Tailwind CSS, and Motion.',
-    tags: ['React', 'TypeScript', 'Tailwind', 'Motion'],
-    year: '2026',
-    links: { source: 'https://github.com/' },
+      'Developed strategic brand plans and built custom online stores and websites for major corporations and sports teams. Closed deals averaging $50k while growing market share.',
+    tags: ['Branding', 'Marketing', 'E-commerce', 'Strategy'],
+    year: 'Vizi',
+    links: {},
     featured: true,
   },
   {
-    title: 'Habit Ledger',
+    title: 'Polish Passport by Descent',
     summary:
-      'A minimal habit tracker with streaks, offline support, and a keyboard-first interface designed for daily use.',
-    tags: ['PWA', 'IndexedDB', 'React'],
-    year: '2025',
-    links: { live: 'https://example.com/', source: 'https://github.com/' },
+      'Using Grok bots to research historical records, scan and translate documents, and coordinate with lawyers to obtain Polish dual citizenship.',
+    tags: ['Grok Bot', 'Research', 'Automation'],
+    year: 'Ongoing',
+    links: {},
   },
   {
-    title: 'Snippet Vault',
+    title: 'AI Agent Workflows',
     summary:
-      'A searchable library for code snippets and prompts, with tagging, fuzzy search, and one-click copy.',
-    tags: ['TypeScript', 'Vite', 'Search'],
-    year: '2025',
-    links: { source: 'https://github.com/' },
-  },
-  {
-    title: 'Release Radar',
-    summary:
-      'A small automation that watches dependencies across repos and posts a weekly digest of notable updates.',
-    tags: ['Node.js', 'Automation', 'GitHub API'],
-    year: '2024',
-    links: { source: 'https://github.com/' },
-  },
-  {
-    title: 'Quiet Focus',
-    summary:
-      'A distraction-free focus timer with ambient soundscapes, session history, and gentle end-of-session nudges.',
-    tags: ['React', 'Web Audio', 'Animation'],
-    year: '2024',
-    links: { live: 'https://example.com/' },
+      'Designing and running daily AI agents for sales outreach, lead research, content creation, and personal productivity.',
+    tags: ['Grok', 'Claude', 'Automation'],
+    year: 'Ongoing',
+    links: {},
   },
 ]

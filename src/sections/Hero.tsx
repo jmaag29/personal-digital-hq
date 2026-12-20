@@ -51,10 +51,10 @@ export function Hero() {
           variants={item}
           className="max-w-5xl text-5xl leading-[1.02] font-semibold text-fg sm:text-7xl lg:text-8xl"
         >
-          Hi, I'm {site.name}.
+          {site.hero.line1}
           <br />
           <span className="bg-linear-to-r from-[#0a1a33] via-[#1d3d6e] to-[#3a5a8c] bg-clip-text text-transparent dark:from-white dark:via-[#dbe4f2] dark:to-[#8fa6c8]">
-            {site.role}.
+            {site.hero.line2}
           </span>
         </motion.h1>
 

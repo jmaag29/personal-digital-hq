@@ -43,20 +43,22 @@ export function ProjectCard({ project }: { project: Project }) {
         ))}
       </ul>
 
-      <div className="mt-6 flex items-center gap-5 text-sm font-medium">
-        {project.links.live && (
-          <a href={project.links.live} target="_blank" rel="noreferrer" className="group/link inline-flex items-center gap-1 text-accent">
-            Live site <ArrowIcon />
-            <span className="sr-only">for {project.title}</span>
-          </a>
-        )}
-        {project.links.source && (
-          <a href={project.links.source} target="_blank" rel="noreferrer" className="group/link inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-fg">
-            Source <ArrowIcon />
-            <span className="sr-only">for {project.title}</span>
-          </a>
-        )}
-      </div>
+      {(project.links.live || project.links.source) && (
+        <div className="mt-6 flex items-center gap-5 text-sm font-medium">
+          {project.links.live && (
+            <a href={project.links.live} target="_blank" rel="noreferrer" className="group/link inline-flex items-center gap-1 text-accent">
+              Live site <ArrowIcon />
+              <span className="sr-only">for {project.title}</span>
+            </a>
+          )}
+          {project.links.source && (
+            <a href={project.links.source} target="_blank" rel="noreferrer" className="group/link inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-fg">
+              Source <ArrowIcon />
+              <span className="sr-only">for {project.title}</span>
+            </a>
+          )}
+        </div>
+      )}
     </motion.article>
   )
 }

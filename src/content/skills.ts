@@ -6,18 +6,18 @@ export interface SkillGroup {
 
 export const skillGroups: SkillGroup[] = [
   {
-    title: 'Frontend',
-    description: 'Interfaces that feel fast and stay maintainable.',
-    skills: ['React', 'TypeScript', 'Tailwind CSS', 'Motion', 'Accessibility', 'Vite'],
+    title: 'Sales & CRM',
+    description: 'Running full-cycle B2B deals, growing accounts, and keeping pipelines tight.',
+    skills: ['B2B Sales', 'Lead Generation', 'Account Management', 'Dynamics 365', 'CRM Systems'],
   },
   {
-    title: 'Backend & Data',
-    description: 'Pragmatic services and the data behind them.',
-    skills: ['Node.js', 'REST & GraphQL', 'PostgreSQL', 'SQLite', 'Serverless'],
+    title: 'Brand & Marketing',
+    description: 'Building brand strategy, online stores, and campaigns that grow market share.',
+    skills: ['Brand Strategy', 'Marketing', 'E-commerce / Online Stores', 'Brand Promotion'],
   },
   {
-    title: 'Tooling & Practice',
-    description: 'The habits that keep projects shipping.',
-    skills: ['Git', 'CI/CD', 'Testing', 'Performance', 'Design systems', 'AI-assisted dev'],
+    title: 'AI & Automation',
+    description: 'Building agent-driven workflows for research, outreach, and daily ops.',
+    skills: ['Grok Bot', 'Claude', 'Grok Build'],
   },
 ]

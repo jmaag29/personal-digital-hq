@@ -15,23 +15,28 @@ export interface Fact {
 }
 
 export const site = {
-  name: 'Joe Maag',
+  name: 'Joseph Maag',
   initials: 'JM',
-  role: 'Software Engineer',
+  role: 'Account Executive & AI Builder',
   location: 'United States',
-  availability: 'Open to new projects',
-  tagline: 'I design and build thoughtful digital products that are fast, accessible, and a pleasure to use.',
-  email: 'hello@example.com',
+  availability: 'Open to connecting',
+  hero: {
+    line1: "I didn't grow up coding.",
+    line2: "Now I can't stop building.",
+  },
+  tagline:
+    "I'm Joseph Maag—a SaaS Account Executive who discovered an unexpected love for computers and tech through Grok Bot. Now I build AI agents, automate real work, and explore what's possible.",
+  email: 'Jmaag29@gmail.com',
   about: [
-    "I'm a software engineer who enjoys working where product, design, and engineering meet. I like turning fuzzy ideas into clear, well-crafted tools that people actually want to use.",
-    'Most of my work lives on the web: interfaces built with React and TypeScript, backed by pragmatic APIs and a strong focus on performance, accessibility, and maintainability.',
-    "When I'm not shipping, I'm usually tinkering with side projects, reading about systems design, or exploring new tools worth adding to the kit.",
+    "I'm relatively new to coding and building with technology, and for a long time I never pictured myself as a builder. Then Grok Bot completely flipped a switch—opening up a love for computers, AI agents, and workflow automation that I didn't know I had in me.",
+    "By background, I'm a B2B sales and brand professional. As an Account Executive in SaaS, I manage full sales cycles and hit 110% of a $350k budget in my first year. Previously, I was a Brand Manager at Vizi, where I developed strategic brand plans, built custom online stores and websites for major corporations and sports teams, and drove market share and revenue growth.",
+    "Today I'm channeling that curiosity into real tools—running daily AI agents for sales outreach, lead research, and personal productivity, and using Grok bots to research, scan, translate, and coordinate with lawyers on my Polish dual citizenship by descent. Outside of work, I travel the world and organize trips for friends and family.",
   ],
   facts: [
-    { label: 'Focus', value: 'Web & product engineering' },
-    { label: 'Based in', value: 'United States' },
-    { label: 'Currently', value: 'Building this HQ' },
-    { label: 'Interests', value: 'Design systems, DX, automation' },
+    { label: 'Role', value: 'Account Executive (SaaS)' },
+    { label: 'Track record', value: 'Successful sales professional' },
+    { label: 'Focus', value: 'B2B sales, branding & AI agents' },
+    { label: 'Current project', value: 'Polish dual citizenship by descent' },
   ] satisfies Fact[],
   nav: [
     { label: 'About', href: '#about' },
@@ -40,8 +45,11 @@ export const site = {
     { label: 'Contact', href: '#contact' },
   ] satisfies NavLink[],
   socials: [
-    { label: 'GitHub', href: 'https://github.com/', handle: '@yourhandle' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/', handle: 'in/yourhandle' },
-    { label: 'X', href: 'https://x.com/', handle: '@yourhandle' },
+    {
+      label: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/joseph-maag-335517169',
+      handle: 'in/joseph-maag',
+    },
+    { label: 'X', href: 'https://x.com/MaagJoe', handle: '@MaagJoe' },
   ] satisfies SocialLink[],
 } as const
