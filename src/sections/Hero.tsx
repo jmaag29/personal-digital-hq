@@ -72,6 +72,16 @@ export function Hero() {
                 View my work
                 <span aria-hidden="true">→</span>
               </ButtonLink>
+              <ButtonLink
+                href={site.resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                variant="secondary"
+                className="px-7 py-3.5 text-base"
+              >
+                View Resume
+                <span aria-hidden="true">↗</span>
+              </ButtonLink>
               <ButtonLink href="#contact" variant="secondary" className="px-7 py-3.5 text-base">
                 Get in touch
               </ButtonLink>

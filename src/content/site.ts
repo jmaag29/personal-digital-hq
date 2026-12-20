@@ -27,6 +27,8 @@ export const site = {
   tagline:
     "I'm Joseph Maag—a SaaS Account Executive who discovered an unexpected love for technology and tech through Grok Bot. Now I build AI agents, automate real work, and explore what's possible.",
   email: 'Jmaag29@gmail.com',
+  // Replace with your public Google Drive, Dropbox, or /resume.pdf link
+  resumeUrl: '/Joseph_Maag_Resume_Updated.pdf',
   about: [
     "I didn't start my career in technology, and building with code and AI agents is relatively new for me. Then Grok Bot completely flipped a switch—opening up a love for technology, AI agents, and workflow automation that I didn't know I had in me.",
     "By background, I'm a B2B sales and brand professional. As an Account Executive in SaaS, I manage full sales cycles and have consistently exceeded sales targets. Previously, I was a Brand Manager at a commercial printer, where I developed strategic brand plans, built custom online stores and websites for major corporations and sports teams, and drove market share and revenue growth.",

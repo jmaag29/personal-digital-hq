@@ -178,6 +178,16 @@ export function Navbar() {
             })}
           </ul>
 
+          <a
+            href={site.resumeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden items-center gap-1 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-fg transition-colors hover:border-accent/50 hover:bg-surface-muted md:inline-flex"
+          >
+            Resume
+            <span aria-hidden="true" className="text-fg-muted">↗</span>
+          </a>
+
           <ThemeToggle />
 
           <button
@@ -220,6 +230,18 @@ export function Navbar() {
                   </a>
                 </li>
               ))}
+              <li className="mt-2 border-t border-border pt-2">
+                <a
+                  href={site.resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium text-fg transition-colors hover:bg-surface-muted"
+                >
+                  <span>View Resume</span>
+                  <span aria-hidden="true" className="text-fg-muted">↗</span>
+                </a>
+              </li>
             </ul>
           </motion.div>
         )}
