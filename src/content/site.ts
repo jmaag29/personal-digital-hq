@@ -29,7 +29,7 @@ export const site = {
   email: 'Jmaag29@gmail.com',
   about: [
     "I didn't start my career in technology, and building with code and AI agents is relatively new for me. Then Grok Bot completely flipped a switch—opening up a love for computers, AI agents, and workflow automation that I didn't know I had in me.",
-    "By background, I'm a B2B sales and brand professional. As an Account Executive in SaaS, I manage full sales cycles and hit 110% of a $350k budget in my first year. Previously, I was a Brand Manager at Vizi, where I developed strategic brand plans, built custom online stores and websites for major corporations and sports teams, and drove market share and revenue growth.",
+    "By background, I'm a B2B sales and brand professional. As an Account Executive in SaaS, I manage full sales cycles and have consistently exceeded sales targets. Previously, I was a Brand Manager at Vizi, where I developed strategic brand plans, built custom online stores and websites for major corporations and sports teams, and drove market share and revenue growth.",
     "Today I'm channeling that curiosity into real tools—running daily AI agents for sales outreach, lead research, and personal productivity, and using Grok bots to research, scan, translate, and coordinate with lawyers on my Polish dual citizenship by descent. Outside of work, I travel the world and organize trips for friends and family.",
   ],
   facts: [
