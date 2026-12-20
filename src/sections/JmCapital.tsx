@@ -86,6 +86,50 @@ const milestones: Milestone[] = [
   },
 ]
 
+interface AgentSpotlight {
+  name: string
+  status: 'Prototype' | 'In Progress' | 'Internal'
+  whatItDoes: string
+  next: string
+}
+
+const agents: AgentSpotlight[] = [
+  {
+    name: 'Research Agent',
+    status: 'Internal',
+    whatItDoes:
+      'Reads earnings transcripts, filings, and news, then condenses them into structured notes with sources attached.',
+    next: 'Adding source-quality scoring and cleaner citation formatting.',
+  },
+  {
+    name: 'Signal Analysis Workflow',
+    status: 'Prototype',
+    whatItDoes:
+      'Organizes technical, macro, and sentiment inputs into a consistent checklist so each setup is reviewed the same way.',
+    next: 'Standardizing input schemas and documenting review criteria.',
+  },
+  {
+    name: 'Daily Brief Automation',
+    status: 'Internal',
+    whatItDoes:
+      'Compiles overnight catalysts, watchlist changes, and the day’s calendar events into a single morning summary.',
+    next: 'Making brief sections configurable per watchlist.',
+  },
+  {
+    name: 'Dashboard Prototype',
+    status: 'In Progress',
+    whatItDoes:
+      'Brings watchlists, agent briefs, and market context into one workspace instead of scattered tabs and tools.',
+    next: 'Connecting agent outputs to dashboard panels and refining layout.',
+  },
+]
+
+const agentStatusStyles: Record<AgentSpotlight['status'], string> = {
+  Internal: 'border-accent/40 bg-accent-soft text-fg',
+  'In Progress': 'border-accent bg-accent text-accent-fg shadow-[0_0_12px_-2px_var(--glow)]',
+  Prototype: 'border-border bg-surface-muted text-fg-muted',
+}
+
 export function JmCapital() {
   return (
     <Section
@@ -166,6 +210,61 @@ export function JmCapital() {
             </Reveal>
           ))}
         </ol>
+      </div>
+
+      <div className="mt-14">
+        <Reveal>
+          <div className="mb-6 flex items-center gap-3">
+            <h3 className="font-mono text-xs font-medium tracking-[0.18em] text-fg-muted uppercase">
+              Agent Spotlight
+            </h3>
+            <span
+              aria-hidden="true"
+              className="h-px flex-1 bg-linear-to-r from-border via-accent/30 to-transparent"
+            />
+          </div>
+        </Reveal>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          {agents.map((agent, index) => (
+            <Reveal key={agent.name} delay={index * 0.06}>
+              <Card className="group flex h-full flex-col transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_12px_36px_-12px_var(--glow)]">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-muted font-mono text-[11px] font-semibold text-fg transition-colors group-hover:border-accent/50"
+                    >
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h4 className="text-base font-semibold tracking-tight text-fg">
+                      {agent.name}
+                    </h4>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium tracking-wider uppercase ${agentStatusStyles[agent.status]}`}
+                  >
+                    {agent.status}
+                  </span>
+                </div>
+
+                <p className="mt-5 font-mono text-[10px] tracking-[0.14em] text-fg-muted uppercase">
+                  What it does
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{agent.whatItDoes}</p>
+
+                <div className="mt-auto pt-5">
+                  <div className="flex gap-2.5 rounded-lg border border-border bg-surface-muted/60 px-3.5 py-2.5 text-xs leading-relaxed">
+                    <span className="shrink-0 font-mono text-[10px] tracking-[0.14em] text-accent uppercase sm:pt-px">
+                      What’s next
+                    </span>
+                    <span className="text-fg-muted">{agent.next}</span>
+                  </div>
+                </div>
+              </Card>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </Section>
   )
