@@ -537,7 +537,7 @@ export function getHotelRecommendations(
         why: 'Cozy fireplace lounge and easy walking distance to restaurants and gear shops.',
       },
       {
-        name: 'Trailhead Cabin or Chalet',
+        name: 'Self-Catering Chalet or Cabin',
         neighborhood: second?.name ?? 'Valley Floor',
         tier: 'value',
         why: 'Great for families or groups—extra room for gear plus a kitchen for early breakfast starts.',
@@ -546,7 +546,7 @@ export function getHotelRecommendations(
         name: 'Mountain View Resort & Spa',
         neighborhood: third?.name ?? 'Ridge / Slopeside',
         tier: 'elevated',
-        why: 'Hot tubs, spa recovery after big hikes, and direct views of the peaks.',
+        why: 'Hot tubs and a spa for recovery after a big day in the mountains, with direct views of the peaks.',
       },
     ]
   }

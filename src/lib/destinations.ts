@@ -2,7 +2,21 @@ import { MORE_DESTINATIONS } from './moreDestinations'
 
 export type Season = 'winter' | 'spring' | 'summer' | 'fall'
 export type BudgetTier = 'value' | 'balanced' | 'elevated'
-export type ActivityCategory = 'Landmark' | 'Food' | 'Outdoors' | 'Neighborhood' | 'Day trip' | 'Nightlife'
+export type ActivityCategory =
+  | 'Landmark'
+  | 'Food'
+  | 'Outdoors'
+  | 'Neighborhood'
+  | 'Day trip'
+  | 'Nightlife'
+  | 'Indoor'
+  | 'Culture'
+  | 'Ski'
+  | 'Winter'
+  | 'Beach'
+  | 'Wellness'
+  | 'Scenic'
+  | 'Evening'
 
 export interface DayTemplate {
   title: string
@@ -861,7 +875,7 @@ export function inferArchetype(input: string): Archetype {
 }
 
 export function buildFallbackProfile(destination: string, archetype: Archetype): DestinationProfile {
-  const place = destination
+  const place = destination.split(',')[0].trim() || destination
   if (archetype === 'beach') {
     return {
       name: place,

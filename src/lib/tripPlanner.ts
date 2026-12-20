@@ -12,12 +12,15 @@ import {
   type Season,
 } from './destinations'
 import { getHotelRecommendations, type HotelRecommendation } from './hotels'
+import { applySeasonToProfile, getSeasonalContext, type SeasonalContext } from './seasonality'
+import { recommendLeg, type RouteLeg, type TransportMode } from './transport'
 
-export type { HotelRecommendation }
+export type { HotelRecommendation, RouteLeg, TransportMode }
 
 export interface TripInput {
   origin?: string
-  destination: string
+  destination?: string
+  destinations?: string[]
   startDate: string
   endDate: string
   travelers: number
@@ -27,6 +30,7 @@ export interface TripInput {
 export interface DayPlan extends DayTemplate {
   day: number
   dateLabel: string
+  stopName?: string
 }
 
 export interface ItineraryNote {
@@ -34,20 +38,35 @@ export interface ItineraryNote {
   text: string
 }
 
+export interface HotelPick extends HotelRecommendation {
+  destination: string
+}
+
+export interface SeasonWeatherItem {
+  destination: string
+  badge: string
+  summary: string
+}
+
 export interface TripItinerary {
   origin?: string
   destination: string
+  destinations: string[]
+  routeLabel: string
+  routeLegs: RouteLeg[]
   guideName: string
   matched: boolean
+  matchedCount: number
   archetype?: Archetype
   dateRange: string
   daysCount: number
   travelers: number
   budgetLabel: string
   gettingThere: string
+  seasonWeather: SeasonWeatherItem[]
   lodgingVibe: string
   whereToStay: Neighborhood[]
-  hotels: HotelRecommendation[]
+  hotels: HotelPick[]
   days: DayPlan[]
   activities: Activity[]
   notes: ItineraryNote[]
@@ -55,14 +74,42 @@ export interface TripItinerary {
 
 export const GUIDE_DESTINATION_COUNT = DESTINATIONS.length
 
-export const TRIP_PRESETS: Array<{ label: string; destination: string; travelers: number; budget: string }> = [
-  { label: 'Kraków, Poland', destination: 'Kraków, Poland', travelers: 2, budget: '$3,000' },
-  { label: 'Amalfi Coast, Italy', destination: 'Amalfi Coast, Italy', travelers: 4, budget: '$8,000' },
-  { label: 'Tokyo, Japan', destination: 'Tokyo, Japan', travelers: 2, budget: '$5,000' },
-  { label: 'Bali, Indonesia', destination: 'Bali, Indonesia', travelers: 2, budget: '$3,500' },
+export const TRIP_PRESETS: Array<{
+  label: string
+  origin?: string
+  destinations: string[]
+  travelers: number
+  budget: string
+}> = [
+  {
+    label: 'Kraków, Poland',
+    destinations: ['Kraków, Poland'],
+    travelers: 2,
+    budget: '$3,000',
+  },
+  {
+    label: 'Rome → Florence → Amalfi',
+    origin: 'Chicago, IL',
+    destinations: ['Rome', 'Florence', 'Amalfi Coast'],
+    travelers: 2,
+    budget: '$6,500',
+  },
+  {
+    label: 'Tokyo → Kyoto',
+    origin: 'San Francisco, CA',
+    destinations: ['Tokyo, Japan', 'Kyoto, Japan'],
+    travelers: 2,
+    budget: '$6,000',
+  },
+  {
+    label: 'Bali, Indonesia',
+    destinations: ['Bali, Indonesia'],
+    travelers: 2,
+    budget: '$3,500',
+  },
 ]
 
-const MAX_DAYS = 10
+const MAX_DAYS = 14
 const DAY_MS = 1000 * 60 * 60 * 24
 
 const ARCHETYPE_LABEL: Record<Archetype, string> = {
@@ -103,6 +150,49 @@ function budgetTier(perPersonPerDay: number | null): BudgetTier {
   return 'balanced'
 }
 
+function dayTheme(day: DayTemplate): string {
+  const text = `${day.title} ${day.morning}`.toLowerCase()
+  if (/snowboard|terrain park/.test(text)) return 'snowboard'
+  if (/winter hik|snowshoe/.test(text)) return 'winter-hike'
+  if (/sled|toboggan|ice skat/.test(text)) return 'winter-play'
+  if (/off-piste|touring/.test(text)) return 'touring'
+  if (/\bski\b|skiing|first lifts|ski area/.test(text)) return 'ski'
+  if (/spa|wellness|thermal|massage|rest & indoor|slow day/.test(text)) return 'spa'
+  if (/christmas market|holiday market/.test(text)) return 'holiday-market'
+  if (/cooking class|food tour|market|street-food/.test(text)) return 'food'
+  if (/museum|gallery|palace|cathedral|castle/.test(text)) return 'museum'
+  if (/day trip|excursion|nearby/.test(text)) return 'day-trip'
+  if (/beach|snorkel|boat|swim|surf/.test(text)) return 'water'
+  if (/glacier|summit|viewpoint|gondola|cable car|scenic/.test(text)) return 'scenic'
+  if (/hike|trail|park|garden|walk/.test(text)) return 'walk'
+  return day.title.toLowerCase()
+}
+
+function buildOverflowDay(profile: DestinationProfile, offset: number): DayTemplate {
+  const area = profile.neighborhoods[offset % profile.neighborhoods.length]
+  const variants: DayTemplate[] = [
+    {
+      title: `Neighborhood Deep Dive: ${area.name}`,
+      morning: `Slow start exploring ${area.name}—${area.vibe.charAt(0).toLowerCase()}${area.vibe.slice(1)}`,
+      afternoon: 'Browse independent shops, local galleries, and side streets at an unhurried pace.',
+      evening: 'Dinner at a neighborhood favorite you spotted earlier in the trip.',
+    },
+    {
+      title: 'Local Food & Café Crawl',
+      morning: 'Start at a beloved local bakery or coffee roaster, then wander a neighborhood market.',
+      afternoon: 'Sample regional specialties at a lunch counter or book a tasting.',
+      evening: 'Cocktail or wine bar, followed by a relaxed dinner.',
+    },
+    {
+      title: 'Culture, Shops & Slow Afternoon',
+      morning: 'Visit a smaller museum, architectural sight, or cultural center you haven’t seen yet.',
+      afternoon: 'Unwind at a café, spa, or scenic overlook with no fixed schedule.',
+      evening: 'Reservation-worthy dinner to celebrate the trip.',
+    },
+  ]
+  return variants[offset % variants.length]
+}
+
 function sequenceMiddleDays(profile: DestinationProfile, count: number): DayTemplate[] {
   const pool: DayTemplate[] = []
   const core = [...profile.days]
@@ -113,16 +203,30 @@ function sequenceMiddleDays(profile: DestinationProfile, count: number): DayTemp
     if (trips.length) pool.push(trips.shift()!)
   }
 
-  return Array.from({ length: count }, (_, index) => {
-    if (index < pool.length) return pool[index]
-    const area = profile.neighborhoods[(index - pool.length) % profile.neighborhoods.length]
-    return {
-      title: `Free Day in ${area.name}`,
-      morning: `Slow start exploring ${area.name}—${area.vibe.charAt(0).toLowerCase()}${area.vibe.slice(1)}`,
-      afternoon: 'Revisit a favorite from earlier in the trip, or book the experience you skipped.',
-      evening: 'Dinner wherever looked best on your walks.',
+  // Greedily order the pool so consecutive days never share the same title or main theme.
+  const ordered: DayTemplate[] = []
+  const remaining = [...pool]
+  while (remaining.length > 0 && ordered.length < count) {
+    const prev = ordered[ordered.length - 1]
+    const prevTheme = prev ? dayTheme(prev) : ''
+    const prevTitle = prev ? prev.title.toLowerCase() : ''
+    let pickIdx = remaining.findIndex(
+      (d) => dayTheme(d) !== prevTheme && d.title.toLowerCase() !== prevTitle,
+    )
+    if (pickIdx === -1) {
+      pickIdx = remaining.findIndex((d) => d.title.toLowerCase() !== prevTitle)
     }
-  })
+    if (pickIdx === -1) pickIdx = 0
+    ordered.push(remaining.splice(pickIdx, 1)[0])
+  }
+
+  let overflowIdx = 0
+  while (ordered.length < count) {
+    ordered.push(buildOverflowDay(profile, overflowIdx))
+    overflowIdx += 1
+  }
+
+  return ordered
 }
 
 function departureDay(profile: DestinationProfile): DayTemplate {
@@ -134,50 +238,218 @@ function departureDay(profile: DestinationProfile): DayTemplate {
   }
 }
 
-function buildGettingThereNote(origin: string, destination: string, arrivalMorning: string): string {
+function buildGettingThereNote(
+  origin: string,
+  firstDest: string,
+  arrivalMorning: string,
+  firstLeg?: RouteLeg,
+): string {
   if (!origin) {
-    return `Plan your arrival into ${destination} with a light first afternoon. ${arrivalMorning}`
+    return `Plan your arrival into ${firstDest} with a light first afternoon. ${arrivalMorning}`
   }
-  return `Route: ${origin} → ${destination}. Compare nonstop and 1-stop flights (or rail if nearby), aim to land by early afternoon for an easy check-in, and plan your transfer into town: ${arrivalMorning.charAt(0).toLowerCase()}${arrivalMorning.slice(1)}`
+  const legSummary = firstLeg ? ` (${firstLeg.mode}, ${firstLeg.duration})` : ''
+  return `Route: ${origin} → ${firstDest}${legSummary}. ${firstLeg ? `${firstLeg.note} ` : ''}On arrival: ${arrivalMorning.charAt(0).toLowerCase()}${arrivalMorning.slice(1)}`
+}
+
+function allocateDays(totalDays: number, stopsCount: number): number[] {
+  const base = Math.floor(totalDays / stopsCount)
+  const remainder = totalDays % stopsCount
+  return Array.from({ length: stopsCount }, (_, i) => Math.max(1, base + (i < remainder ? 1 : 0)))
 }
 
 export function generateItinerary(input: TripInput): TripItinerary {
   const origin = input.origin?.trim() || ''
-  const destination = input.destination.trim()
-  const matchedProfile = findDestination(destination)
-  const archetype = matchedProfile ? undefined : inferArchetype(destination)
-  const profile = matchedProfile ?? buildFallbackProfile(destination, archetype!)
+  const rawDestinations =
+    input.destinations && input.destinations.length > 0
+      ? input.destinations
+      : input.destination
+        ? [input.destination]
+        : []
+  const destinations = rawDestinations.map((d) => d.trim()).filter(Boolean)
+  const primaryDestination = destinations[0] ?? 'Your Destination'
+
+  const baseStops = destinations.map((dest) => {
+    const matchedProfile = findDestination(dest)
+    const archetype = matchedProfile ? undefined : inferArchetype(dest)
+    const profile = matchedProfile ?? buildFallbackProfile(dest, archetype!)
+    return { input: dest, profile, matched: Boolean(matchedProfile), archetype }
+  })
 
   const start = parseLocalDate(input.startDate)
   const end = parseLocalDate(input.endDate)
   const rawDays = Math.round((end.getTime() - start.getTime()) / DAY_MS) + 1
-  const daysCount = Math.min(Math.max(rawDays, 1), MAX_DAYS)
+  const minDays = Math.max(1, baseStops.length)
+  const daysCount = Math.min(Math.max(rawDays, minDays), MAX_DAYS)
+
+  // Season and weather per stop, judged at the middle of that stop's dates.
+  const stopAllocations = allocateDays(daysCount, baseStops.length)
+  let dayOffset = 0
+  const seasonalByStop: SeasonalContext[] = baseStops.map((stop, idx) => {
+    const midpoint = new Date(start)
+    midpoint.setDate(start.getDate() + dayOffset + Math.floor((stopAllocations[idx] - 1) / 2))
+    dayOffset += stopAllocations[idx]
+    return getSeasonalContext(stop.input, midpoint, stop.archetype)
+  })
+  const resolvedStops = baseStops.map((stop, idx) => ({
+    ...stop,
+    profile: applySeasonToProfile(stop.profile, seasonalByStop[idx], stop.matched),
+  }))
   const travelers = Math.max(1, Math.min(20, Math.round(input.travelers || 1)))
 
   const budget = parseBudget(input.budget)
   const perPersonPerDay = budget ? budget.amount / travelers / daysCount : null
   const tier = budgetTier(perPersonPerDay)
 
-  let templates: DayTemplate[]
-  if (daysCount === 1) {
-    templates = [profile.days[0]]
-  } else {
-    templates = [profile.arrival, ...sequenceMiddleDays(profile, daysCount - 2), departureDay(profile)]
+  // Build legs: origin -> dest[0] -> dest[1] -> ...
+  const routePoints = origin ? [origin, ...destinations] : [...destinations]
+  const routeLegs: RouteLeg[] = []
+  for (let i = 0; i < routePoints.length - 1; i += 1) {
+    routeLegs.push(recommendLeg(routePoints[i], routePoints[i + 1]))
   }
 
-  const days: DayPlan[] = templates.map((template, index) => {
+  // Build day plans
+  const isMulti = resolvedStops.length > 1
+  const templatesWithStop: Array<{ template: DayTemplate; stopName?: string }> = []
+
+  if (!isMulti) {
+    const first = resolvedStops[0]
+    const templates =
+      daysCount === 1
+        ? [first.profile.days[0]]
+        : [first.profile.arrival, ...sequenceMiddleDays(first.profile, daysCount - 2), departureDay(first.profile)]
+    for (const template of templates) {
+      templatesWithStop.push({ template })
+    }
+  } else {
+    resolvedStops.forEach((stop, stopIdx) => {
+      const count = stopAllocations[stopIdx]
+      const isFirstStop = stopIdx === 0
+      const isLastStop = stopIdx === resolvedStops.length - 1
+      const incomingLeg = origin ? routeLegs[stopIdx] : stopIdx > 0 ? routeLegs[stopIdx - 1] : undefined
+
+      if (count === 1) {
+        const core = stop.profile.days[0]
+        templatesWithStop.push({
+          stopName: stop.profile.name,
+          template: isFirstStop
+            ? core
+            : {
+                title: `Transfer & ${core.title}`,
+                morning: incomingLeg
+                  ? `${incomingLeg.mode} from ${incomingLeg.from} to ${stop.input} (${incomingLeg.duration}), then drop bags.`
+                  : core.morning,
+                afternoon: core.afternoon,
+                evening: core.evening,
+              },
+        })
+        return
+      }
+
+      // First day at this stop
+      if (isFirstStop) {
+        templatesWithStop.push({ stopName: stop.profile.name, template: stop.profile.arrival })
+      } else {
+        templatesWithStop.push({
+          stopName: stop.profile.name,
+          template: {
+            title: `Travel to ${stop.profile.name}`,
+            morning: incomingLeg
+              ? `${incomingLeg.mode} from ${incomingLeg.from} to ${stop.input} (${incomingLeg.duration}). ${incomingLeg.note}`
+              : `Travel to ${stop.input} and check in.`,
+            afternoon: stop.profile.arrival.afternoon,
+            evening: stop.profile.arrival.evening,
+          },
+        })
+      }
+
+      // Middle days at this stop
+      const middleCount = isLastStop ? count - 2 : count - 1
+      if (middleCount > 0) {
+        for (const template of sequenceMiddleDays(stop.profile, middleCount)) {
+          templatesWithStop.push({ stopName: stop.profile.name, template })
+        }
+      }
+
+      // Final departure day only on last stop
+      if (isLastStop) {
+        templatesWithStop.push({ stopName: stop.profile.name, template: departureDay(stop.profile) })
+      }
+    })
+  }
+
+  const days: DayPlan[] = templatesWithStop.slice(0, daysCount).map(({ template, stopName }, index) => {
     const date = new Date(start)
     date.setDate(start.getDate() + index)
-    return { ...template, day: index + 1, dateLabel: formatShortDate(date) }
+    return { ...template, day: index + 1, dateLabel: formatShortDate(date), stopName }
   })
 
-  const season = seasonFor(start)
-  const seasonLabel = season.charAt(0).toUpperCase() + season.slice(1)
+  // Hotels: 3 for single stop; top 1-2 per stop (up to 6 total) for multi-stop
+  const hotels: HotelPick[] = isMulti
+    ? resolvedStops.flatMap((stop) =>
+        getHotelRecommendations(
+          stop.profile.name,
+          stop.matched,
+          stop.input,
+          stop.profile.neighborhoods,
+          tier,
+          stop.archetype,
+        )
+          .slice(0, resolvedStops.length <= 2 ? 2 : 1)
+          .map((h) => ({ ...h, destination: stop.profile.name })),
+      )
+    : getHotelRecommendations(
+        resolvedStops[0].profile.name,
+        resolvedStops[0].matched,
+        resolvedStops[0].input,
+        resolvedStops[0].profile.neighborhoods,
+        tier,
+        resolvedStops[0].archetype,
+      ).map((h) => ({ ...h, destination: resolvedStops[0].profile.name }))
+
+  const seasonWeather: SeasonWeatherItem[] = seasonalByStop.map((s) => ({
+    destination: s.destination,
+    badge: s.badge,
+    summary: s.summary,
+  }))
+
+  // Season-adjusted profiles list seasonal highlights first, with off-season ideas removed.
+  const activities: Activity[] = isMulti
+    ? resolvedStops.flatMap((stop) =>
+        stop.profile.activities.slice(0, 3).map((a) => ({
+          category: a.category,
+          text: `${stop.profile.name}: ${a.text}`,
+        })),
+      )
+    : resolvedStops[0].profile.activities.slice(0, 8)
+
+  const firstStop = resolvedStops[0]
+  const firstSeason = seasonalByStop[0]
+  const seasonTip = firstStop.matched
+    ? firstStop.profile.seasonal[seasonFor(start)]
+    : firstSeason.tip
+
+  const packingText = isMulti
+    ? seasonalByStop.map((s) => `${s.destination}: ${s.packingNote}`).join(' ')
+    : seasonalByStop[0].packingNote
 
   const notes: ItineraryNote[] = [
-    { label: 'Getting around', text: profile.gettingAround },
-    { label: `${seasonLabel} tip`, text: profile.seasonal[season] },
-    { label: 'Book ahead', text: profile.bookingTip },
+    {
+      label: 'Packing',
+      text: packingText,
+    },
+    {
+      label: 'Getting around',
+      text: isMulti
+        ? resolvedStops.map((s) => `${s.profile.name}: ${s.profile.gettingAround}`).join(' ')
+        : firstStop.profile.gettingAround,
+    },
+    { label: `${firstSeason.badge} tip`, text: seasonTip },
+    {
+      label: 'Book ahead',
+      text: isMulti
+        ? `Lock in intercity transfers (${routeLegs.map((l) => `${l.from} → ${l.to}`).join(', ')}) early. ${firstStop.profile.bookingTip}`
+        : firstStop.profile.bookingTip,
+    },
   ]
 
   if (travelers >= 4) {
@@ -200,59 +472,87 @@ export function generateItinerary(input: TripInput): TripItinerary {
     })
   }
 
-  const hotels = getHotelRecommendations(
-    profile.name,
-    Boolean(matchedProfile),
-    destination,
-    profile.neighborhoods,
-    tier,
-    archetype,
-  )
+  const matchedCount = resolvedStops.filter((s) => s.matched).length
+  const routeLabel = routePoints.join(' → ')
 
   return {
     origin: origin || undefined,
-    destination,
-    guideName: profile.name,
-    matched: Boolean(matchedProfile),
-    archetype,
+    destination: primaryDestination,
+    destinations,
+    routeLabel,
+    routeLegs,
+    guideName: firstStop.profile.name,
+    matched: matchedCount > 0,
+    matchedCount,
+    archetype: firstStop.archetype,
     dateRange:
       daysCount === 1 ? formatShortDate(start) : `${formatShortDate(start)} – ${formatShortDate(end)}`,
     daysCount,
     travelers,
     budgetLabel: input.budget?.trim() ? input.budget.trim() : 'Flexible budget',
-    gettingThere: buildGettingThereNote(origin, destination, profile.arrival.morning),
-    lodgingVibe: profile.lodging[tier],
-    whereToStay: profile.neighborhoods,
+    gettingThere: buildGettingThereNote(
+      origin,
+      primaryDestination,
+      firstStop.profile.arrival.morning,
+      origin ? routeLegs[0] : undefined,
+    ),
+    seasonWeather,
+    lodgingVibe: isMulti
+      ? resolvedStops
+          .map((s, idx) => `${s.profile.name}: ${s.profile.lodging[tier]} ${seasonalByStop[idx].lodgingAdjustment}`)
+          .join(' ')
+      : `${firstStop.profile.lodging[tier]} ${seasonalByStop[0].lodgingAdjustment}`,
+    whereToStay: firstStop.profile.neighborhoods,
     hotels,
     days,
-    activities: profile.activities,
+    activities,
     notes,
   }
 }
 
 export function describeGuideMatch(itinerary: TripItinerary): string {
+  if (itinerary.destinations.length > 1) {
+    if (itinerary.matchedCount === itinerary.destinations.length) {
+      return `Built from local guides for all ${itinerary.destinations.length} stops`
+    }
+    if (itinerary.matchedCount > 0) {
+      return `Local guides matched for ${itinerary.matchedCount} of ${itinerary.destinations.length} stops`
+    }
+    return 'Custom multi-stop framework'
+  }
   if (itinerary.matched) return `Built from the local guide for ${itinerary.guideName}`
   return `Not in the local guide yet. This is a general ${ARCHETYPE_LABEL[itinerary.archetype ?? 'city']} framework.`
 }
 
 export function formatItineraryAsText(itinerary: TripItinerary): string {
-  const header = itinerary.origin
-    ? `Trip Plan: ${itinerary.origin} → ${itinerary.destination}`
-    : `Trip Plan: ${itinerary.destination}`
   const lines = [
-    header,
+    `Trip Plan: ${itinerary.routeLabel}`,
     `${itinerary.dateRange} (${itinerary.daysCount} ${itinerary.daysCount === 1 ? 'day' : 'days'}) · ${itinerary.travelers} ${itinerary.travelers === 1 ? 'traveler' : 'travelers'} · ${itinerary.budgetLabel}`,
     '',
-    `Getting there: ${itinerary.gettingThere}`,
+    ...(itinerary.routeLegs.length > 0
+      ? [
+          'Route & transport:',
+          ...itinerary.routeLegs.map(
+            (leg) => `  • ${leg.from} → ${leg.to}: ${leg.mode} (${leg.duration}) — ${leg.note}`,
+          ),
+          '',
+        ]
+      : [`Getting there: ${itinerary.gettingThere}`, '']),
+    'Season & weather:',
+    ...itinerary.seasonWeather.map(
+      (sw) => `  • ${sw.destination} (${sw.badge}): ${sw.summary}`,
+    ),
     '',
     `Lodging vibe: ${itinerary.lodgingVibe}`,
     '',
     'Where to stay:',
-    ...itinerary.hotels.map((h) => `  • ${h.name} (${h.neighborhood}) — ${h.why}`),
+    ...itinerary.hotels.map(
+      (h) => `  • ${h.name} (${h.destination} · ${h.neighborhood}) — ${h.why}`,
+    ),
     '',
     'Daily highlights:',
     ...itinerary.days.flatMap((d) => [
-      `Day ${d.day} (${d.dateLabel}): ${d.title}`,
+      `Day ${d.day}${d.stopName ? ` · ${d.stopName}` : ''} (${d.dateLabel}): ${d.title}`,
       `  • Morning: ${d.morning}`,
       `  • Afternoon: ${d.afternoon}`,
       `  • Evening: ${d.evening}`,

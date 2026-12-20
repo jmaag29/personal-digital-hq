@@ -4,6 +4,7 @@ import { Section } from '../components/layout/Section'
 import { Card } from '../components/ui/Card'
 import { Reveal } from '../components/ui/Reveal'
 import { Tag } from '../components/ui/Tag'
+import { CityAutocomplete } from '../components/ui/CityAutocomplete'
 import {
   GUIDE_DESTINATION_COUNT,
   TRIP_PRESETS,
@@ -24,12 +25,13 @@ function toIsoDate(offsetDays: number): string {
 }
 
 const DEFAULT_START = toIsoDate(30)
-const DEFAULT_END = toIsoDate(33)
+const DEFAULT_END = toIsoDate(36)
+const MAX_STOPS = 5
 
 export function TripPlanner() {
   const reduceMotion = usePrefersReducedMotion()
   const [origin, setOrigin] = useState('')
-  const [destination, setDestination] = useState('')
+  const [destinations, setDestinations] = useState<string[]>([''])
   const [startDate, setStartDate] = useState(DEFAULT_START)
   const [endDate, setEndDate] = useState(DEFAULT_END)
   const [travelers, setTravelers] = useState('2')
@@ -38,10 +40,23 @@ export function TripPlanner() {
   const [itinerary, setItinerary] = useState<TripItinerary | null>(null)
   const [copied, setCopied] = useState(false)
 
+  const updateDestination = (index: number, value: string) => {
+    setDestinations((prev) => prev.map((item, i) => (i === index ? value : item)))
+  }
+
+  const addDestination = () => {
+    setDestinations((prev) => (prev.length < MAX_STOPS ? [...prev, ''] : prev))
+  }
+
+  const removeDestination = (index: number) => {
+    setDestinations((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev))
+  }
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    if (!destination.trim()) {
-      setError('Enter a destination to build your itinerary.')
+    const cleaned = destinations.map((d) => d.trim()).filter(Boolean)
+    if (cleaned.length === 0) {
+      setError('Enter at least one destination to build your itinerary.')
       return
     }
     if (!startDate || !endDate) {
@@ -58,7 +73,7 @@ export function TripPlanner() {
     setItinerary(
       generateItinerary({
         origin,
-        destination,
+        destinations: cleaned,
         startDate,
         endDate,
         travelers: Number(travelers) || 1,
@@ -68,15 +83,17 @@ export function TripPlanner() {
   }
 
   const applyPreset = (preset: (typeof TRIP_PRESETS)[number]) => {
-    setDestination(preset.destination)
+    const nextOrigin = preset.origin ?? origin
+    if (preset.origin) setOrigin(preset.origin)
+    setDestinations([...preset.destinations])
     setTravelers(String(preset.travelers))
     setBudget(preset.budget)
     setError(null)
     setCopied(false)
     setItinerary(
       generateItinerary({
-        origin,
-        destination: preset.destination,
+        origin: nextOrigin,
+        destinations: preset.destinations,
         startDate,
         endDate,
         travelers: preset.travelers,
@@ -99,12 +116,14 @@ export function TripPlanner() {
   const inputClass =
     'mt-1.5 block min-h-12 w-full min-w-0 appearance-none rounded-xl border border-border bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-fg-muted/70 transition-colors focus:border-accent focus:outline-none sm:min-h-0 sm:text-sm'
 
+  const isMultiStop = (itinerary?.destinations.length ?? 0) > 1
+
   return (
     <Section
       id="trip-planner"
       eyebrow="Trip Planner"
       title="Plan your next getaway"
-      description={`I love organizing trips for friends and family. Enter a destination and dates for a day-by-day outline. ${GUIDE_DESTINATION_COUNT} popular destinations have detailed local guides.`}
+      description={`I love organizing trips for friends and family. Plan a single city or chain multiple stops together for smart transport picks and a day-by-day outline. ${GUIDE_DESTINATION_COUNT} popular destinations have detailed local guides.`}
     >
       <div className="grid items-start gap-8 lg:grid-cols-[0.95fr_1.05fr]">
         <Reveal>
@@ -128,34 +147,64 @@ export function TripPlanner() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="trip-origin" className="block text-sm font-medium text-fg">
-                    From
+              <div>
+                <label htmlFor="trip-origin" className="block text-sm font-medium text-fg">
+                  From <span className="font-normal text-fg-muted">(optional)</span>
+                </label>
+                <CityAutocomplete
+                  id="trip-origin"
+                  value={origin}
+                  onChange={setOrigin}
+                  placeholder="e.g., Philadelphia, PA or ORD"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="trip-dest-0" className="block text-sm font-medium text-fg">
+                    {destinations.length > 1 ? 'Destinations' : 'Destination'}
                   </label>
-                  <input
-                    id="trip-origin"
-                    type="text"
-                    value={origin}
-                    onChange={(e) => setOrigin(e.target.value)}
-                    placeholder="e.g., Chicago, IL or ORD"
-                    className={inputClass}
-                  />
+                  {destinations.length < MAX_STOPS && (
+                    <button
+                      type="button"
+                      onClick={addDestination}
+                      className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-fg transition-colors hover:border-accent/50 sm:min-h-0"
+                    >
+                      <span aria-hidden="true">+</span> Add stop
+                    </button>
+                  )}
                 </div>
-                <div>
-                  <label htmlFor="trip-destination" className="block text-sm font-medium text-fg">
-                    Destination
-                  </label>
-                  <input
-                    id="trip-destination"
-                    type="text"
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
-                    placeholder="e.g., Lisbon, Portugal"
-                    required
-                    className={inputClass}
-                  />
-                </div>
+
+                {destinations.map((dest, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <CityAutocomplete
+                      id={`trip-dest-${index}`}
+                      value={dest}
+                      onChange={(value) => updateDestination(index, value)}
+                      placeholder={
+                        index === 0
+                          ? 'e.g., Rome, Italy'
+                          : index === 1
+                            ? 'e.g., Florence, Italy'
+                            : `Stop ${index + 1}`
+                      }
+                      required={index === 0}
+                      aria-label={destinations.length > 1 ? `Destination ${index + 1}` : 'Destination'}
+                      className={`${inputClass} mt-0`}
+                    />
+                    {destinations.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeDestination(index)}
+                        aria-label={`Remove destination ${index + 1}`}
+                        className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-fg-muted transition-colors hover:border-accent/50 hover:text-fg sm:size-10"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -227,7 +276,7 @@ export function TripPlanner() {
 
               <button
                 type="submit"
-                className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-base font-medium text-accent-fg shadow-[0_0_0_1px_var(--glow),0_8px_28px_-8px_var(--glow-strong)] transition-all sm:text-sm duration-200 hover:brightness-110 active:scale-[0.99]"
+                className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-base font-medium text-accent-fg shadow-[0_0_0_1px_var(--glow),0_8px_28px_-8px_var(--glow-strong)] transition-all duration-200 hover:brightness-110 active:scale-[0.99] sm:text-sm"
               >
                 Build itinerary
                 <span aria-hidden="true">→</span>
@@ -240,7 +289,7 @@ export function TripPlanner() {
           <AnimatePresence mode="wait">
             {itinerary ? (
               <motion.div
-                key={`${itinerary.origin ?? ''}-${itinerary.destination}-${itinerary.dateRange}-${itinerary.travelers}`}
+                key={`${itinerary.routeLabel}-${itinerary.dateRange}-${itinerary.travelers}`}
                 initial={reduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
@@ -253,9 +302,7 @@ export function TripPlanner() {
                         Your itinerary outline
                       </p>
                       <h3 className="mt-1 text-2xl font-semibold text-fg">
-                        {itinerary.origin
-                          ? `${itinerary.origin} → ${itinerary.destination}`
-                          : itinerary.destination}
+                        {itinerary.routeLabel}
                       </h3>
                       <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-fg-muted">
                         <span
@@ -290,13 +337,75 @@ export function TripPlanner() {
                     </button>
                   </div>
 
+                  {itinerary.routeLegs.length > 0 ? (
+                    <div>
+                      <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
+                        Route &amp; transport
+                      </h4>
+                      <ol className="mt-2.5 space-y-2.5">
+                        {itinerary.routeLegs.map((leg, i) => (
+                          <li
+                            key={`${leg.from}-${leg.to}-${i}`}
+                            className="rounded-xl border border-border bg-surface-muted/60 p-3.5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-fg">
+                                {leg.from} → {leg.to}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <Tag className="px-2.5 py-0.5 text-[11px]">{leg.mode}</Tag>
+                                <span className="font-mono text-[11px] text-fg-muted">
+                                  {leg.duration}
+                                  {leg.distanceKm ? (
+                                    <span className="text-fg-muted/70">
+                                      {' '}
+                                      · {leg.approximate ? '≈' : ''}
+                                      {leg.distanceKm.toLocaleString()} km
+                                    </span>
+                                  ) : null}
+                                </span>
+                              </div>
+                            </div>
+                            <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">
+                              {leg.note}
+                            </p>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  ) : (
+                    <div>
+                      <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
+                        Getting there
+                      </h4>
+                      <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
+                        {itinerary.gettingThere}
+                      </p>
+                    </div>
+                  )}
+
                   <div>
                     <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
-                      Getting there
+                      Season &amp; weather
                     </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
-                      {itinerary.gettingThere}
-                    </p>
+                    <ul className="mt-2.5 space-y-2">
+                      {itinerary.seasonWeather.map((sw, i) => (
+                        <li
+                          key={`${sw.destination}-${i}`}
+                          className="rounded-xl border border-border bg-surface-muted/60 p-3.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-fg">
+                              {sw.destination}
+                            </span>
+                            <Tag className="px-2.5 py-0.5 text-[11px]">{sw.badge}</Tag>
+                          </div>
+                          <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">
+                            {sw.summary}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
                   <div>
@@ -315,12 +424,14 @@ export function TripPlanner() {
                     <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
                       {itinerary.hotels.map((hotel) => (
                         <li
-                          key={hotel.name}
+                          key={`${hotel.destination}-${hotel.name}`}
                           className="rounded-xl border border-border bg-surface-muted/60 p-3"
                         >
                           <p className="text-xs font-semibold text-fg">{hotel.name}</p>
                           <p className="mt-0.5 text-[11px] font-medium text-fg-muted">
-                            {hotel.neighborhood}
+                            {isMultiStop
+                              ? `${hotel.destination} · ${hotel.neighborhood}`
+                              : hotel.neighborhood}
                           </p>
                           <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">
                             {hotel.why}
@@ -340,9 +451,10 @@ export function TripPlanner() {
                           key={day.day}
                           className="rounded-xl border border-border bg-surface-muted/60 p-4"
                         >
-                          <div className="flex items-baseline justify-between gap-2">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <span className="font-display text-sm font-semibold text-fg">
-                              Day {day.day}: {day.title}
+                              Day {day.day}
+                              {day.stopName ? ` · ${day.stopName}` : ''}: {day.title}
                             </span>
                             <span className="text-xs text-fg-muted">{day.dateLabel}</span>
                           </div>
@@ -403,14 +515,19 @@ export function TripPlanner() {
                 initial={reduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={reduceMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.25 }}
               >
-                <Card className="flex min-h-[380px] flex-col items-center justify-center border-dashed text-center">
-                  <p className="font-display text-lg font-semibold text-fg">
-                    Where are we headed?
-                  </p>
+                <Card className="flex min-h-[320px] flex-col items-center justify-center border-dashed text-center">
+                  <span
+                    aria-hidden="true"
+                    className="mb-4 inline-flex size-12 items-center justify-center rounded-2xl bg-accent-soft font-display text-lg font-semibold text-accent"
+                  >
+                    ✈
+                  </span>
+                  <h3 className="text-lg font-semibold text-fg">Where are we headed?</h3>
                   <p className="mt-2 max-w-sm text-sm leading-relaxed text-fg-muted">
                     Fill in your trip details on the left—or tap one of the quick-fill ideas—to
-                    generate a day-by-day outline with lodging vibes, activities, and travel notes.
+                    generate a route with transport picks, hotels, and a day-by-day outline.
                   </p>
                 </Card>
               </motion.div>

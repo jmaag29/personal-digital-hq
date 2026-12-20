@@ -1,0 +1,123 @@
+export type DestinationRegion =
+  | 'Europe'
+  | 'Asia'
+  | 'North America'
+  | 'Middle East & Africa'
+  | 'Latin America'
+  | 'Oceania'
+
+export interface TopDestination {
+  rank: number
+  city: string
+  country: string
+  region: DestinationRegion
+  lat: number
+  lon: number
+}
+
+export const TOP_DESTINATIONS: TopDestination[] = [
+  { rank: 1, city: 'Paris', country: 'France', region: 'Europe', lat: 48.8566, lon: 2.3522 },
+  { rank: 2, city: 'Madrid', country: 'Spain', region: 'Europe', lat: 40.4168, lon: -3.7038 },
+  { rank: 3, city: 'Tokyo', country: 'Japan', region: 'Asia', lat: 35.6762, lon: 139.6503 },
+  { rank: 4, city: 'Rome', country: 'Italy', region: 'Europe', lat: 41.9028, lon: 12.4964 },
+  { rank: 5, city: 'Milan', country: 'Italy', region: 'Europe', lat: 45.4642, lon: 9.19 },
+  { rank: 6, city: 'New York', country: 'United States', region: 'North America', lat: 40.7128, lon: -74.006 },
+  { rank: 7, city: 'Amsterdam', country: 'Netherlands', region: 'Europe', lat: 52.3676, lon: 4.9041 },
+  { rank: 8, city: 'Barcelona', country: 'Spain', region: 'Europe', lat: 41.3874, lon: 2.1686 },
+  { rank: 9, city: 'Singapore', country: 'Singapore', region: 'Asia', lat: 1.3521, lon: 103.8198 },
+  { rank: 10, city: 'Seoul', country: 'South Korea', region: 'Asia', lat: 37.5665, lon: 126.978 },
+  { rank: 11, city: 'London', country: 'United Kingdom', region: 'Europe', lat: 51.5072, lon: -0.1276 },
+  { rank: 12, city: 'Dubai', country: 'United Arab Emirates', region: 'Middle East & Africa', lat: 25.2048, lon: 55.2708 },
+  { rank: 13, city: 'Berlin', country: 'Germany', region: 'Europe', lat: 52.52, lon: 13.405 },
+  { rank: 14, city: 'Osaka', country: 'Japan', region: 'Asia', lat: 34.6937, lon: 135.5023 },
+  { rank: 15, city: 'Bangkok', country: 'Thailand', region: 'Asia', lat: 13.7563, lon: 100.5018 },
+  { rank: 16, city: 'Sydney', country: 'Australia', region: 'Oceania', lat: -33.8688, lon: 151.2093 },
+  { rank: 17, city: 'Munich', country: 'Germany', region: 'Europe', lat: 48.1351, lon: 11.582 },
+  { rank: 18, city: 'Lisbon', country: 'Portugal', region: 'Europe', lat: 38.7223, lon: -9.1393 },
+  { rank: 19, city: 'Vienna', country: 'Austria', region: 'Europe', lat: 48.2082, lon: 16.3738 },
+  { rank: 20, city: 'Taipei', country: 'Taiwan', region: 'Asia', lat: 25.033, lon: 121.5654 },
+  { rank: 21, city: 'Hong Kong', country: 'China', region: 'Asia', lat: 22.3193, lon: 114.1694 },
+  { rank: 22, city: 'Istanbul', country: 'Turkey', region: 'Europe', lat: 41.0082, lon: 28.9784 },
+  { rank: 23, city: 'Los Angeles', country: 'United States', region: 'North America', lat: 34.0522, lon: -118.2437 },
+  { rank: 24, city: 'Prague', country: 'Czech Republic', region: 'Europe', lat: 50.0755, lon: 14.4378 },
+  { rank: 25, city: 'Dublin', country: 'Ireland', region: 'Europe', lat: 53.3498, lon: -6.2603 },
+  { rank: 26, city: 'Kuala Lumpur', country: 'Malaysia', region: 'Asia', lat: 3.139, lon: 101.6869 },
+  { rank: 27, city: 'Melbourne', country: 'Australia', region: 'Oceania', lat: -37.8136, lon: 144.9631 },
+  { rank: 28, city: 'Frankfurt', country: 'Germany', region: 'Europe', lat: 50.1109, lon: 8.6821 },
+  { rank: 29, city: 'Stockholm', country: 'Sweden', region: 'Europe', lat: 59.3293, lon: 18.0686 },
+  { rank: 30, city: 'Kyoto', country: 'Japan', region: 'Asia', lat: 35.0116, lon: 135.7681 },
+  { rank: 31, city: 'Palma de Mallorca', country: 'Spain', region: 'Europe', lat: 39.5696, lon: 2.6502 },
+  { rank: 32, city: 'Zurich', country: 'Switzerland', region: 'Europe', lat: 47.3769, lon: 8.5417 },
+  { rank: 33, city: 'Florence', country: 'Italy', region: 'Europe', lat: 43.7696, lon: 11.2558 },
+  { rank: 34, city: 'Athens', country: 'Greece', region: 'Europe', lat: 37.9838, lon: 23.7275 },
+  { rank: 35, city: 'Orlando', country: 'United States', region: 'North America', lat: 28.5383, lon: -81.3792 },
+  { rank: 36, city: 'Miami', country: 'United States', region: 'North America', lat: 25.7617, lon: -80.1918 },
+  { rank: 37, city: 'San Francisco', country: 'United States', region: 'North America', lat: 37.7749, lon: -122.4194 },
+  { rank: 38, city: 'Las Vegas', country: 'United States', region: 'North America', lat: 36.1699, lon: -115.1398 },
+  { rank: 39, city: 'Venice', country: 'Italy', region: 'Europe', lat: 45.4408, lon: 12.3155 },
+  { rank: 40, city: 'Copenhagen', country: 'Denmark', region: 'Europe', lat: 55.6761, lon: 12.5683 },
+  { rank: 41, city: 'Brussels', country: 'Belgium', region: 'Europe', lat: 50.8503, lon: 4.3517 },
+  { rank: 42, city: 'Budapest', country: 'Hungary', region: 'Europe', lat: 47.4979, lon: 19.0402 },
+  { rank: 43, city: 'Porto', country: 'Portugal', region: 'Europe', lat: 41.1579, lon: -8.6291 },
+  { rank: 44, city: 'Toronto', country: 'Canada', region: 'North America', lat: 43.6532, lon: -79.3832 },
+  { rank: 45, city: 'Kraków', country: 'Poland', region: 'Europe', lat: 50.0647, lon: 19.945 },
+  { rank: 46, city: 'Warsaw', country: 'Poland', region: 'Europe', lat: 52.2297, lon: 21.0122 },
+  { rank: 47, city: 'Edinburgh', country: 'United Kingdom', region: 'Europe', lat: 55.9533, lon: -3.1883 },
+  { rank: 48, city: 'Nice', country: 'France', region: 'Europe', lat: 43.7102, lon: 7.262 },
+  { rank: 49, city: 'Seville', country: 'Spain', region: 'Europe', lat: 37.3891, lon: -5.9845 },
+  { rank: 50, city: 'Valencia', country: 'Spain', region: 'Europe', lat: 39.4699, lon: -0.3763 },
+  { rank: 51, city: 'Chicago', country: 'United States', region: 'North America', lat: 41.8781, lon: -87.6298 },
+  { rank: 52, city: 'Washington, DC', country: 'United States', region: 'North America', lat: 38.9072, lon: -77.0369 },
+  { rank: 53, city: 'Boston', country: 'United States', region: 'North America', lat: 42.3601, lon: -71.0589 },
+  { rank: 54, city: 'Vancouver', country: 'Canada', region: 'North America', lat: 49.2827, lon: -123.1207 },
+  { rank: 55, city: 'Montreal', country: 'Canada', region: 'North America', lat: 45.5017, lon: -73.5673 },
+  { rank: 56, city: 'Mexico City', country: 'Mexico', region: 'Latin America', lat: 19.4326, lon: -99.1332 },
+  { rank: 57, city: 'Cancún', country: 'Mexico', region: 'Latin America', lat: 21.1619, lon: -86.8515 },
+  { rank: 58, city: 'Bali (Denpasar)', country: 'Indonesia', region: 'Asia', lat: -8.6705, lon: 115.2126 },
+  { rank: 59, city: 'Phuket', country: 'Thailand', region: 'Asia', lat: 7.8804, lon: 98.3923 },
+  { rank: 60, city: 'Ho Chi Minh City', country: 'Vietnam', region: 'Asia', lat: 10.8231, lon: 106.6297 },
+  { rank: 61, city: 'Hanoi', country: 'Vietnam', region: 'Asia', lat: 21.0285, lon: 105.8542 },
+  { rank: 62, city: 'Shanghai', country: 'China', region: 'Asia', lat: 31.2304, lon: 121.4737 },
+  { rank: 63, city: 'Beijing', country: 'China', region: 'Asia', lat: 39.9042, lon: 116.4074 },
+  { rank: 64, city: 'Macau', country: 'China', region: 'Asia', lat: 22.1987, lon: 113.5439 },
+  { rank: 65, city: 'Fukuoka', country: 'Japan', region: 'Asia', lat: 33.5902, lon: 130.4017 },
+  { rank: 66, city: 'Sapporo', country: 'Japan', region: 'Asia', lat: 43.0618, lon: 141.3545 },
+  { rank: 67, city: 'Busan', country: 'South Korea', region: 'Asia', lat: 35.1796, lon: 129.0756 },
+  { rank: 68, city: 'Delhi', country: 'India', region: 'Asia', lat: 28.6139, lon: 77.209 },
+  { rank: 69, city: 'Mumbai', country: 'India', region: 'Asia', lat: 19.076, lon: 72.8777 },
+  { rank: 70, city: 'Abu Dhabi', country: 'United Arab Emirates', region: 'Middle East & Africa', lat: 24.4539, lon: 54.3773 },
+  { rank: 71, city: 'Doha', country: 'Qatar', region: 'Middle East & Africa', lat: 25.2854, lon: 51.531 },
+  { rank: 72, city: 'Riyadh', country: 'Saudi Arabia', region: 'Middle East & Africa', lat: 24.7136, lon: 46.6753 },
+  { rank: 73, city: 'Mecca', country: 'Saudi Arabia', region: 'Middle East & Africa', lat: 21.3891, lon: 39.8579 },
+  { rank: 74, city: 'Antalya', country: 'Turkey', region: 'Europe', lat: 36.8969, lon: 30.7133 },
+  { rank: 75, city: 'Cairo', country: 'Egypt', region: 'Middle East & Africa', lat: 30.0444, lon: 31.2357 },
+  { rank: 76, city: 'Marrakech', country: 'Morocco', region: 'Middle East & Africa', lat: 31.6295, lon: -7.9811 },
+  { rank: 77, city: 'Cape Town', country: 'South Africa', region: 'Middle East & Africa', lat: -33.9249, lon: 18.4241 },
+  { rank: 78, city: 'Johannesburg', country: 'South Africa', region: 'Middle East & Africa', lat: -26.2041, lon: 28.0473 },
+  { rank: 79, city: 'Oslo', country: 'Norway', region: 'Europe', lat: 59.9139, lon: 10.7522 },
+  { rank: 80, city: 'Helsinki', country: 'Finland', region: 'Europe', lat: 60.1699, lon: 24.9384 },
+  { rank: 81, city: 'Reykjavik', country: 'Iceland', region: 'Europe', lat: 64.1466, lon: -21.9426 },
+  { rank: 82, city: 'Geneva', country: 'Switzerland', region: 'Europe', lat: 46.2044, lon: 6.1432 },
+  { rank: 83, city: 'Lyon', country: 'France', region: 'Europe', lat: 45.764, lon: 4.8357 },
+  { rank: 84, city: 'Naples', country: 'Italy', region: 'Europe', lat: 40.8518, lon: 14.2681 },
+  { rank: 85, city: 'Bologna', country: 'Italy', region: 'Europe', lat: 44.4949, lon: 11.3426 },
+  { rank: 86, city: 'Thessaloniki', country: 'Greece', region: 'Europe', lat: 40.6401, lon: 22.9444 },
+  { rank: 87, city: 'Heraklion', country: 'Greece', region: 'Europe', lat: 35.3387, lon: 25.1442 },
+  { rank: 88, city: 'Rhodes', country: 'Greece', region: 'Europe', lat: 36.4349, lon: 28.2176 },
+  { rank: 89, city: 'Dubrovnik', country: 'Croatia', region: 'Europe', lat: 42.6507, lon: 18.0944 },
+  { rank: 90, city: 'Split', country: 'Croatia', region: 'Europe', lat: 43.5081, lon: 16.4402 },
+  { rank: 91, city: 'Tallinn', country: 'Estonia', region: 'Europe', lat: 59.437, lon: 24.7536 },
+  { rank: 92, city: 'Vilnius', country: 'Lithuania', region: 'Europe', lat: 54.6872, lon: 25.2797 },
+  { rank: 93, city: 'Buenos Aires', country: 'Argentina', region: 'Latin America', lat: -34.6037, lon: -58.3816 },
+  { rank: 94, city: 'Rio de Janeiro', country: 'Brazil', region: 'Latin America', lat: -22.9068, lon: -43.1729 },
+  { rank: 95, city: 'São Paulo', country: 'Brazil', region: 'Latin America', lat: -23.5505, lon: -46.6333 },
+  { rank: 96, city: 'Lima', country: 'Peru', region: 'Latin America', lat: -12.0464, lon: -77.0428 },
+  { rank: 97, city: 'Santiago', country: 'Chile', region: 'Latin America', lat: -33.4489, lon: -70.6693 },
+  { rank: 98, city: 'Bogotá', country: 'Colombia', region: 'Latin America', lat: 4.711, lon: -74.0721 },
+  { rank: 99, city: 'Punta Cana', country: 'Dominican Republic', region: 'Latin America', lat: 18.5601, lon: -68.3725 },
+  { rank: 100, city: 'Auckland', country: 'New Zealand', region: 'Oceania', lat: -36.8485, lon: 174.7633 },
+]
+
+export function formatDestinationLabel(dest: Pick<TopDestination, 'city' | 'country'>): string {
+  return `${dest.city}, ${dest.country}`
+}
