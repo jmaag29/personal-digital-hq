@@ -43,6 +43,7 @@ export const site = {
   nav: [
     { label: 'About', href: '#about' },
     { label: 'Projects', href: '#projects' },
+    { label: 'JM Capital', href: '#jm-capital' },
     { label: 'Skills', href: '#skills' },
     { label: 'Trip Planner', href: '#trip-planner' },
     { label: 'Contact', href: '#contact' },
