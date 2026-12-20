@@ -34,52 +34,72 @@ export function Hero() {
         variants={container}
         initial={reduceMotion ? false : 'hidden'}
         animate="visible"
-        className="mx-auto flex min-h-[110svh] max-w-[1100px] flex-col justify-center px-5 pt-36 pb-28 sm:px-8 sm:pt-44 sm:pb-36"
+        className="mx-auto flex min-h-[110svh] max-w-[1100px] flex-col justify-center px-5 pt-32 pb-24 sm:px-8 sm:pt-40 sm:pb-32"
       >
-        <motion.p
-          variants={item}
-          className="mb-8 inline-flex w-fit items-center gap-2.5 rounded-full border border-accent/30 bg-surface/80 px-3.5 py-1.5 text-xs font-medium tracking-wide text-fg-muted backdrop-blur"
-        >
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70 motion-reduce:animate-none" />
-            <span className="relative inline-flex size-2 rounded-full bg-accent" />
-          </span>
-          {site.availability}
-        </motion.p>
+        <div className="grid items-center gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
+          <div>
+            <motion.p
+              variants={item}
+              className="mb-8 inline-flex w-fit items-center gap-2.5 rounded-full border border-accent/30 bg-surface/80 px-3.5 py-1.5 text-xs font-medium tracking-wide text-fg-muted backdrop-blur"
+            >
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-accent" />
+              </span>
+              {site.availability}
+            </motion.p>
 
-        <motion.h1
-          variants={item}
-          className="max-w-5xl text-5xl leading-[1.02] font-semibold text-fg sm:text-7xl lg:text-8xl"
-        >
-          {site.hero.line1}
-          <br />
-          <span className="bg-linear-to-r from-[#0a1a33] via-[#1d3d6e] to-[#3a5a8c] bg-clip-text text-transparent dark:from-white dark:via-[#dbe4f2] dark:to-[#8fa6c8]">
-            {site.hero.line2}
-          </span>
-        </motion.h1>
+            <motion.h1
+              variants={item}
+              className="text-5xl leading-[1.03] font-semibold text-fg sm:text-6xl lg:text-7xl"
+            >
+              {site.hero.line1}
+              <br />
+              <span className="bg-linear-to-r from-[#0a1a33] via-[#1d3d6e] to-[#3a5a8c] bg-clip-text text-transparent dark:from-white dark:via-[#dbe4f2] dark:to-[#8fa6c8]">
+                {site.hero.line2}
+              </span>
+            </motion.h1>
 
-        <motion.p
-          variants={item}
-          className="mt-8 max-w-2xl text-lg leading-relaxed text-fg-muted sm:text-2xl sm:leading-relaxed"
-        >
-          {site.tagline}
-        </motion.p>
+            <motion.p
+              variants={item}
+              className="mt-7 max-w-2xl text-lg leading-relaxed text-fg-muted sm:text-xl sm:leading-relaxed"
+            >
+              {site.tagline}
+            </motion.p>
 
-        <motion.div variants={item} className="mt-12 flex flex-wrap items-center gap-4">
-          <ButtonLink href="#projects" className="px-7 py-3.5 text-base">
-            View my work
-            <span aria-hidden="true">→</span>
-          </ButtonLink>
-          <ButtonLink href="#contact" variant="secondary" className="px-7 py-3.5 text-base">
-            Get in touch
-          </ButtonLink>
-        </motion.div>
+            <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-4">
+              <ButtonLink href="#projects" className="px-7 py-3.5 text-base">
+                View my work
+                <span aria-hidden="true">→</span>
+              </ButtonLink>
+              <ButtonLink href="#contact" variant="secondary" className="px-7 py-3.5 text-base">
+                Get in touch
+              </ButtonLink>
+            </motion.div>
+          </div>
+
+          <motion.div variants={item} className="flex justify-center lg:justify-end">
+            <div className="relative w-64 sm:w-72 lg:w-full lg:max-w-[340px]">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-3 -z-10 rounded-[2rem] bg-linear-to-tr from-[#13294b]/15 via-transparent to-[#13294b]/10 blur-xl dark:from-white/15 dark:via-transparent dark:to-[#3a5a8c]/30"
+              />
+              <img
+                src="/joseph.jpg"
+                alt={site.name}
+                width={680}
+                height={850}
+                className="aspect-[4/5] w-full rounded-3xl border border-border object-cover object-top shadow-2xl shadow-[#07142b]/15 ring-1 ring-white/60 dark:border-white/15 dark:shadow-black/50 dark:ring-white/10"
+              />
+            </div>
+          </motion.div>
+        </div>
 
         <motion.a
           variants={item}
           href="#about"
           aria-label="Scroll to About section"
-          className="mt-20 inline-flex w-fit items-center gap-2 text-xs font-medium tracking-widest text-fg-muted uppercase transition-colors hover:text-accent"
+          className="mt-16 inline-flex w-fit items-center gap-2 text-xs font-medium tracking-widest text-fg-muted uppercase transition-colors hover:text-accent lg:mt-20"
         >
           <span>Scroll to explore</span>
           <span aria-hidden="true">↓</span>

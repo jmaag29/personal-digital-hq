@@ -21,14 +21,14 @@ export const site = {
   location: 'United States',
   availability: 'Open to connecting',
   hero: {
-    line1: "I didn't grow up coding.",
+    line1: "I didn't start my career in tech.",
     line2: "Now I can't stop building.",
   },
   tagline:
     "I'm Joseph Maag—a SaaS Account Executive who discovered an unexpected love for computers and tech through Grok Bot. Now I build AI agents, automate real work, and explore what's possible.",
   email: 'Jmaag29@gmail.com',
   about: [
-    "I'm relatively new to coding and building with technology, and for a long time I never pictured myself as a builder. Then Grok Bot completely flipped a switch—opening up a love for computers, AI agents, and workflow automation that I didn't know I had in me.",
+    "I didn't start my career in technology, and building with code and AI agents is relatively new for me. Then Grok Bot completely flipped a switch—opening up a love for computers, AI agents, and workflow automation that I didn't know I had in me.",
     "By background, I'm a B2B sales and brand professional. As an Account Executive in SaaS, I manage full sales cycles and hit 110% of a $350k budget in my first year. Previously, I was a Brand Manager at Vizi, where I developed strategic brand plans, built custom online stores and websites for major corporations and sports teams, and drove market share and revenue growth.",
     "Today I'm channeling that curiosity into real tools—running daily AI agents for sales outreach, lead research, and personal productivity, and using Grok bots to research, scan, translate, and coordinate with lawyers on my Polish dual citizenship by descent. Outside of work, I travel the world and organize trips for friends and family.",
   ],
