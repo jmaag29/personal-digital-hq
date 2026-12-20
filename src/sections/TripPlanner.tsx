@@ -5,7 +5,9 @@ import { Card } from '../components/ui/Card'
 import { Reveal } from '../components/ui/Reveal'
 import { Tag } from '../components/ui/Tag'
 import {
+  GUIDE_DESTINATION_COUNT,
   TRIP_PRESETS,
+  describeGuideMatch,
   formatItineraryAsText,
   generateItinerary,
   type TripItinerary,
@@ -26,6 +28,7 @@ const DEFAULT_END = toIsoDate(33)
 
 export function TripPlanner() {
   const reduceMotion = usePrefersReducedMotion()
+  const [origin, setOrigin] = useState('')
   const [destination, setDestination] = useState('')
   const [startDate, setStartDate] = useState(DEFAULT_START)
   const [endDate, setEndDate] = useState(DEFAULT_END)
@@ -54,6 +57,7 @@ export function TripPlanner() {
     setCopied(false)
     setItinerary(
       generateItinerary({
+        origin,
         destination,
         startDate,
         endDate,
@@ -71,6 +75,7 @@ export function TripPlanner() {
     setCopied(false)
     setItinerary(
       generateItinerary({
+        origin,
         destination: preset.destination,
         startDate,
         endDate,
@@ -99,7 +104,7 @@ export function TripPlanner() {
       id="trip-planner"
       eyebrow="Trip Planner"
       title="Plan your next getaway"
-      description="I love organizing trips for friends and family. Drop in a destination and dates to generate a quick, readable itinerary outline."
+      description={`I love organizing trips for friends and family. Enter a destination and dates for a day-by-day outline. ${GUIDE_DESTINATION_COUNT} popular destinations have detailed local guides.`}
     >
       <div className="grid items-start gap-8 lg:grid-cols-[0.95fr_1.05fr]">
         <Reveal>
@@ -123,19 +128,34 @@ export function TripPlanner() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              <div>
-                <label htmlFor="trip-destination" className="block text-sm font-medium text-fg">
-                  Destination
-                </label>
-                <input
-                  id="trip-destination"
-                  type="text"
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                  placeholder="e.g., Lisbon, Portugal"
-                  required
-                  className={inputClass}
-                />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="trip-origin" className="block text-sm font-medium text-fg">
+                    From
+                  </label>
+                  <input
+                    id="trip-origin"
+                    type="text"
+                    value={origin}
+                    onChange={(e) => setOrigin(e.target.value)}
+                    placeholder="e.g., Chicago, IL or ORD"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="trip-destination" className="block text-sm font-medium text-fg">
+                    Destination
+                  </label>
+                  <input
+                    id="trip-destination"
+                    type="text"
+                    value={destination}
+                    onChange={(e) => setDestination(e.target.value)}
+                    placeholder="e.g., Lisbon, Portugal"
+                    required
+                    className={inputClass}
+                  />
+                </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -220,7 +240,7 @@ export function TripPlanner() {
           <AnimatePresence mode="wait">
             {itinerary ? (
               <motion.div
-                key={`${itinerary.destination}-${itinerary.dateRange}-${itinerary.travelers}`}
+                key={`${itinerary.origin ?? ''}-${itinerary.destination}-${itinerary.dateRange}-${itinerary.travelers}`}
                 initial={reduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
@@ -233,8 +253,21 @@ export function TripPlanner() {
                         Your itinerary outline
                       </p>
                       <h3 className="mt-1 text-2xl font-semibold text-fg">
-                        {itinerary.destination}
+                        {itinerary.origin
+                          ? `${itinerary.origin} → ${itinerary.destination}`
+                          : itinerary.destination}
                       </h3>
+                      <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-fg-muted">
+                        <span
+                          aria-hidden="true"
+                          className={
+                            itinerary.matched
+                              ? 'size-1.5 rounded-full bg-accent'
+                              : 'size-1.5 rounded-full border border-fg-muted'
+                          }
+                        />
+                        {describeGuideMatch(itinerary)}
+                      </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <Tag>{itinerary.dateRange}</Tag>
                         <Tag>
@@ -259,11 +292,42 @@ export function TripPlanner() {
 
                   <div>
                     <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
+                      Getting there
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
+                      {itinerary.gettingThere}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
                       Lodging vibe
                     </h4>
                     <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
                       {itinerary.lodgingVibe}
                     </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
+                      Where to stay
+                    </h4>
+                    <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+                      {itinerary.hotels.map((hotel) => (
+                        <li
+                          key={hotel.name}
+                          className="rounded-xl border border-border bg-surface-muted/60 p-3"
+                        >
+                          <p className="text-xs font-semibold text-fg">{hotel.name}</p>
+                          <p className="mt-0.5 text-[11px] font-medium text-fg-muted">
+                            {hotel.neighborhood}
+                          </p>
+                          <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">
+                            {hotel.why}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
                   <div>
@@ -301,27 +365,35 @@ export function TripPlanner() {
                     </ol>
                   </div>
 
-                  <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
-                    <div>
-                      <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
-                        Activity ideas
-                      </h4>
-                      <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-fg-muted">
-                        {itinerary.activities.map((activity) => (
-                          <li key={activity}>• {activity}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
-                        Travel notes
-                      </h4>
-                      <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-fg-muted">
-                        {itinerary.notes.map((note) => (
-                          <li key={note}>• {note}</li>
-                        ))}
-                      </ul>
-                    </div>
+                  <div className="border-t border-border pt-5">
+                    <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
+                      Activity ideas
+                    </h4>
+                    <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                      {itinerary.activities.map((activity) => (
+                        <li
+                          key={activity.text}
+                          className="flex items-start gap-2 text-xs leading-relaxed text-fg-muted"
+                        >
+                          <Tag className="shrink-0 px-2 py-0 text-[10px]">{activity.category}</Tag>
+                          <span>{activity.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="border-t border-border pt-5">
+                    <h4 className="text-xs font-semibold tracking-wide text-fg uppercase">
+                      Practical notes
+                    </h4>
+                    <dl className="mt-2.5 space-y-2.5 text-xs leading-relaxed">
+                      {itinerary.notes.map((note) => (
+                        <div key={note.label}>
+                          <dt className="font-medium text-fg">{note.label}</dt>
+                          <dd className="mt-0.5 text-fg-muted">{note.text}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                 </Card>
               </motion.div>
