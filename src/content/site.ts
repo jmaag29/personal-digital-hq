@@ -42,6 +42,7 @@ export const site = {
     { label: 'About', href: '#about' },
     { label: 'Projects', href: '#projects' },
     { label: 'Skills', href: '#skills' },
+    { label: 'Trip Planner', href: '#trip-planner' },
     { label: 'Contact', href: '#contact' },
   ] satisfies NavLink[],
   socials: [

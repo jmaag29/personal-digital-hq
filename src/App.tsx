@@ -6,6 +6,7 @@ import { Contact } from './sections/Contact'
 import { Hero } from './sections/Hero'
 import { Projects } from './sections/Projects'
 import { Skills } from './sections/Skills'
+import { TripPlanner } from './sections/TripPlanner'
 import { ThemeProvider } from './theme/ThemeProvider'
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
           <About />
           <Projects />
           <Skills />
+          <TripPlanner />
           <Contact />
         </main>
         <Footer />
