@@ -23,7 +23,10 @@ export function Section({ id, eyebrow, title, description, children, className }
       {title && (
         <Reveal className="mb-12 max-w-2xl">
           {eyebrow && (
-            <p className="mb-3 text-sm font-medium tracking-wide text-accent uppercase">{eyebrow}</p>
+            <p className="mb-3 inline-flex items-center gap-3 font-mono text-xs font-medium tracking-[0.2em] text-accent uppercase">
+              <span aria-hidden="true" className="h-px w-8 bg-linear-to-r from-transparent to-accent" />
+              {eyebrow}
+            </p>
           )}
           <h2 id={headingId} className="text-3xl font-semibold text-fg sm:text-4xl">
             {title}

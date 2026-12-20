@@ -18,14 +18,18 @@ export function ProjectCard({ project }: { project: Project }) {
     <motion.article
       whileHover={reduceMotion ? undefined : { y: -4 }}
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-accent/50 hover:shadow-lg hover:shadow-accent/5"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface/85 p-6 shadow-sm backdrop-blur-sm transition-[border-color,box-shadow] duration-300 hover:border-accent/50 hover:shadow-[0_0_0_1px_var(--glow),0_18px_48px_-16px_var(--glow-strong)]"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-accent/45 to-transparent"
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 -right-24 size-48 rounded-full bg-accent/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
       />
 
-      <div className="flex items-center justify-between gap-4 text-xs text-fg-muted">
+      <div className="flex items-center justify-between gap-4 font-mono text-[11px] tracking-wider text-fg-muted uppercase">
         <span>{project.year}</span>
         {project.featured && (
           <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent">Featured</span>

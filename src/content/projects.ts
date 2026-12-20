@@ -12,11 +12,11 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: 'Brand & Marketing at Vizi',
+    title: 'Brand & Marketing in Commercial Printing',
     summary:
-      'Developed strategic brand plans and built custom online stores and websites for major corporations and sports teams. Closed deals averaging $50k while growing market share.',
+      'Developed strategic brand plans and built custom online stores and websites for major corporations and sports teams at a commercial printer. Closed deals averaging $50k while growing market share.',
     tags: ['Branding', 'Marketing', 'E-commerce', 'Strategy'],
-    year: 'Vizi',
+    year: 'Commercial printing',
     links: {},
     featured: true,
   },

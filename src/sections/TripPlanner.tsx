@@ -97,7 +97,7 @@ export function TripPlanner() {
   }
 
   const inputClass =
-    'mt-1.5 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted/70 transition-colors focus:border-accent focus:outline-none'
+    'mt-1.5 block min-h-12 w-full min-w-0 appearance-none rounded-xl border border-border bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-fg-muted/70 transition-colors focus:border-accent focus:outline-none sm:min-h-0 sm:text-sm'
 
   return (
     <Section
@@ -119,7 +119,7 @@ export function TripPlanner() {
                     key={preset.label}
                     type="button"
                     onClick={() => applyPreset(preset)}
-                    className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-fg-muted transition-colors hover:border-accent/50 hover:text-fg"
+                    className="min-h-10 rounded-full border border-border bg-surface-muted px-3.5 py-2 text-[13px] font-medium text-fg-muted transition-colors hover:border-accent/50 hover:text-fg sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs"
                   >
                     {preset.label}
                   </button>
@@ -227,7 +227,7 @@ export function TripPlanner() {
 
               <button
                 type="submit"
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-fg shadow-sm transition-all duration-200 hover:brightness-110 active:scale-[0.99]"
+                className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-base font-medium text-accent-fg shadow-[0_0_0_1px_var(--glow),0_8px_28px_-8px_var(--glow-strong)] transition-all sm:text-sm duration-200 hover:brightness-110 active:scale-[0.99]"
               >
                 Build itinerary
                 <span aria-hidden="true">→</span>
@@ -284,7 +284,7 @@ export function TripPlanner() {
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="rounded-full border border-border bg-surface-muted px-3.5 py-1.5 text-xs font-medium text-fg transition-colors hover:border-accent/50"
+                      className="min-h-11 rounded-full border border-border bg-surface-muted px-4 py-2 text-xs font-medium text-fg transition-colors hover:border-accent/50 sm:min-h-0 sm:px-3.5 sm:py-1.5"
                     >
                       {copied ? 'Copied!' : 'Copy outline'}
                     </button>

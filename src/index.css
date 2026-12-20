@@ -13,6 +13,8 @@
   --accent-fg: #ffffff;
   --accent-soft: #e6ebf3;
   --ring: #13294b;
+  --glow: rgb(58 110 190 / 0.28);
+  --glow-strong: rgb(58 110 190 / 0.45);
   color-scheme: light;
 }
 
@@ -27,6 +29,8 @@
   --accent-fg: #07142b;
   --accent-soft: #1a2f52;
   --ring: #ffffff;
+  --glow: rgb(120 165 235 / 0.35);
+  --glow-strong: rgb(140 180 245 / 0.55);
   color-scheme: dark;
 }
 
@@ -44,19 +48,28 @@
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 7rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     @apply bg-bg font-sans text-fg;
+    background-image:
+      radial-gradient(1200px 600px at 100% 0%, var(--accent-soft), transparent 60%),
+      radial-gradient(900px 500px at 0% 100%, var(--accent-soft), transparent 60%);
     text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
     transition:
       background-color 200ms ease,
       color 200ms ease;
@@ -65,7 +78,7 @@
   h1,
   h2,
   h3 {
-    @apply font-display tracking-tight;
+    @apply font-display tracking-tighter;
   }
 
   ::selection {
@@ -74,6 +87,12 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      background-attachment: fixed;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { site } from '../../content/site'
 import { cn } from '../../lib/cn'
 import { ThemeToggle } from '../ui/ThemeToggle'
@@ -34,6 +34,59 @@ function useActiveSection(ids: string[]) {
 }
 
 const sectionIds = site.nav.map((link) => link.href.slice(1))
+
+const socialIcons: Record<string, ReactNode> = {
+  LinkedIn: (
+    <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.84v1.5h.05c.53-.95 1.84-1.95 3.8-1.95 4.06 0 4.81 2.6 4.81 5.98v5.47h-4v-4.85c0-1.16-.02-2.65-1.66-2.65-1.66 0-1.92 1.26-1.92 2.57v4.93h-4v-11Z" />
+  ),
+  X: (
+    <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z" />
+  ),
+}
+
+function ContactBar() {
+  return (
+    <div className="border-b border-border/70 bg-surface/60 backdrop-blur-lg">
+      <div className="mx-auto flex h-10 max-w-[1100px] items-center justify-between gap-4 px-3 font-mono text-xs tracking-wide text-fg-muted sm:h-9 sm:px-8 sm:text-[11px]">
+        <span className="hidden items-center gap-2 uppercase sm:inline-flex">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--glow)]" />
+          {site.availability}
+        </span>
+        <ul className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-3">
+          <li className="min-w-0">
+            <a
+              href={`mailto:${site.email}`}
+              className="flex h-10 items-center gap-2 truncate px-2 transition-colors hover:text-fg sm:h-9 sm:gap-1.5"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
+              <span className="truncate">{site.email}</span>
+            </a>
+          </li>
+          <li className="flex shrink-0 items-center sm:gap-1">
+            {site.socials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${social.label} (${social.handle})`}
+                className="flex h-10 min-w-11 items-center justify-center gap-1.5 px-2 transition-colors hover:text-fg sm:h-9 sm:min-w-0"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="size-4 shrink-0 sm:size-3.5" aria-hidden="true">
+                  {socialIcons[social.label]}
+                </svg>
+                <span className="hidden sm:inline">{social.handle}</span>
+              </a>
+            ))}
+          </li>
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -74,22 +127,30 @@ export function Navbar() {
             : 'border-transparent bg-transparent',
       )}
     >
+      <ContactBar />
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-accent/40 to-transparent transition-opacity duration-300',
+          scrolled ? 'opacity-100' : 'opacity-0',
+        )}
+      />
       <nav
         aria-label="Primary"
         className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-5 sm:px-8"
       >
         <a
           href="#top"
-          className="flex items-center gap-2.5 font-display text-base font-semibold text-fg"
+          className="flex min-h-11 items-center gap-2.5 font-display text-base font-semibold text-fg"
           onClick={() => setOpen(false)}
         >
-          <span className="inline-flex size-8 items-center justify-center rounded-lg bg-accent text-sm text-accent-fg">
+          <span className="inline-flex size-8 items-center justify-center rounded-lg bg-accent text-sm tracking-tight text-accent-fg shadow-[0_0_16px_var(--glow)]">
             {site.initials}
           </span>
-          <span>{site.name}</span>
+          <span className="tracking-tight">{site.name}</span>
         </a>
 
-        <div className="flex items-center gap-1 md:gap-2">
+        <div className="flex items-center gap-2">
           <ul className="hidden items-center gap-1 md:flex">
             {site.nav.map((link) => {
               const isActive = active === link.href.slice(1)
@@ -121,7 +182,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg md:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-menu"
